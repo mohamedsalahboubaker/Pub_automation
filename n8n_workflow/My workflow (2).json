@@ -1,0 +1,797 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groq.com/openai/v1/chat/completions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "=json",
+        "bodyParameters": {
+          "parameters": [
+            {}
+          ]
+        },
+        "jsonBody": "={\n  \"model\": \"llama-3.3-70b-versatile\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"Tu es un expert marketing. À partir des infos suivantes : Description: {{ $json.body.description }}, Prix: {{ $json.body.prix }}, Contact: {{ $json.body.contact }}. Rédige 1) un texte publicitaire engageant (clé: 'texte_pub') et 2) un prompt détaillé pour Stability AI pour créer une version améliorée de l'image (clé: 'prompt_image'). Réponds UNIQUEMENT en JSON.\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        256,
+        -160
+      ],
+      "id": "deb87477-9578-408f-8a4d-313e28c7c939",
+      "name": "HTTP Request",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "EFjWbL6yzsmqCPEz",
+          "name": "Header Auth account"
+        },
+        "httpBearerAuth": {
+          "id": "M8BcJG5FS198H0Wm",
+          "name": "Bearer Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.stability.ai/v2beta/stable-image/control/structure",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "image/*"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "prompt",
+              "value": "={{ $json.prompt_Image }}"
+            },
+            {
+              "name": "output_format",
+              "value": "png"
+            },
+            {
+              "name": "aspect_ratio",
+              "value": "4:5"
+            },
+            {
+              "parameterType": "formBinaryData",
+              "name": "image",
+              "inputDataFieldName": "data0"
+            },
+            {
+              "name": "control_strength",
+              "value": "0.7"
+            },
+            {
+              "name": "control_mode",
+              "value": "content"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "data1"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1104,
+        -240
+      ],
+      "id": "472c5ab2-9da7-42f7-a511-71544c731393",
+      "name": "HTTP Request1",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "Y56J31LLJ8J6wUuH",
+          "name": "Header Auth account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groq.com/openai/v1/chat/completions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"model\": \"llama-3.2-11b-vision-preview\",\n  \"temperature\": 0.3,\n  \"response_format\": {\n    \"type\": \"json_object\"\n  },\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": [\n        {\n          \"type\": \"text\",\n          \"text\": \"Tu es l'expert marketing de la société DropWise. Analyse cette photo réelle du produit ainsi que les informations fournies :\\n- Description : {{ $json.body.description }}\\n- Prix : {{ $json.body.prix }}\\n- Contact : {{ $json.body.contact }}\\n\\nTu dois générer un objet JSON valide contenant obligatoirement deux clés :\\n1. 'texte_publication' : Un texte publicitaire ultra-engageant en français pour les réseaux sociaux, intégrant des emojis, mettant en valeur le produit visible sur la photo et incluant le prix et le contact.\\n2. 'prompt_video' : Une description cinématique extrêmement détaillée en ANGLAIS (3 à 4 phrases) décrivant comment animer ce produit dans une vidéo publicitaire premium. Décris les mouvements de caméra (ex: slow pan, macro shot), les effets de lumière, l'environnement (ex: eau en mouvement, gouttes réalistes) en te basant sur le design réel de la photo.\"\n        },\n        {\n          \"type\": \"image_url\",\n          \"image_url\": {\n            \"url\": \"data:image/jpeg;base64,{{ $('Webhook').item.binary.data.toBase64() }}\"\n          }\n        }\n      ]\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        128,
+        -512
+      ],
+      "id": "a3a6b90f-a5f0-4f52-9389-054e32706ea3",
+      "name": "HTTP Request2",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "EFjWbL6yzsmqCPEz",
+          "name": "Header Auth account"
+        },
+        "httpBearerAuth": {
+          "id": "M8BcJG5FS198H0Wm",
+          "name": "Bearer Auth account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "42e22acd-939e-4831-90cb-3a9ded13013f",
+              "name": "Texte_Audio",
+              "value": "={{ JSON.parse($json.choices[0].message.content).script_voix }}",
+              "type": "string"
+            },
+            {
+              "id": "65d413e1-5340-446e-ae0f-e7fd533d2fd7",
+              "name": "Prompt_Visuel",
+              "value": "={{ JSON.parse($json.choices[0].message.content).prompt_image_fond }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        336,
+        -512
+      ],
+      "id": "30ce564e-dbf6-431e-82c7-d2f4db0882df",
+      "name": "Edit Fields",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "httpRequestMethod": "POST",
+        "graphApiVersion": "v24.0",
+        "node": "1219562081232898",
+        "edge": "photos",
+        "sendBinaryData": true,
+        "binaryPropertyName": "data",
+        "options": {
+          "queryParameters": {
+            "parameter": [
+              {
+                "name": "message",
+                "value": "={{ $json.texte_pub }}"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.facebookGraphApi",
+      "typeVersion": 1,
+      "position": [
+        1568,
+        -176
+      ],
+      "id": "d8822831-ed7a-42d2-84df-1db189737265",
+      "name": "Facebook Graph API",
+      "credentials": {
+        "facebookGraphApi": {
+          "id": "l0xKzK37Dd6MIgby",
+          "name": "Facebook Graph account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "person": "=xdvooH2MDL",
+        "text": "={{ $json.texte_pub }}",
+        "shareMediaCategory": "IMAGE",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.linkedIn",
+      "typeVersion": 1,
+      "position": [
+        1456,
+        96
+      ],
+      "id": "d74175be-a711-4ec4-a6f7-0f198a913c94",
+      "name": "Create a post",
+      "credentials": {
+        "linkedInOAuth2Api": {
+          "id": "phFIELX2bxuKlFVl",
+          "name": "LinkedIn account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        544,
+        -496
+      ],
+      "id": "55a5d411-ada8-4251-b10c-eb595f5ac02e",
+      "name": "HTTP Request3",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "httpRequestMethod": "POST",
+        "graphApiVersion": "v24.0",
+        "node": "1219562081232898",
+        "edge": "photos",
+        "sendBinaryData": true,
+        "binaryPropertyName": "image_pub",
+        "options": {
+          "queryParameters": {
+            "parameter": [
+              {
+                "name": "message",
+                "value": "={{ $('Edit Fields1').item.json.texte_post }}"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.facebookGraphApi",
+      "typeVersion": 1,
+      "position": [
+        800,
+        -528
+      ],
+      "id": "e0d79113-d2fb-41dd-b23e-85b058ff4060",
+      "name": "Facebook Graph API1",
+      "credentials": {
+        "facebookGraphApi": {
+          "id": "l0xKzK37Dd6MIgby",
+          "name": "Facebook Graph account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "url": "https://api.linkedin.com/v2/userinfo",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "linkedInOAuth2Api",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -928,
+        -528
+      ],
+      "id": "e77bdd1a-9e34-45c5-b03f-92709a2b3d6e",
+      "name": "HTTP Request4",
+      "credentials": {
+        "linkedInOAuth2Api": {
+          "id": "phFIELX2bxuKlFVl",
+          "name": "LinkedIn account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "person": "=xdvooH2MDL",
+        "text": "={{ $('Edit Fields1').item.json.texte_post}}",
+        "shareMediaCategory": "IMAGE",
+        "binaryPropertyName": "image_pub",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.linkedIn",
+      "typeVersion": 1,
+      "position": [
+        784,
+        -320
+      ],
+      "id": "61d82146-0cbb-4e3c-85e2-fb51ffb7be67",
+      "name": "Create a post1",
+      "credentials": {
+        "linkedInOAuth2Api": {
+          "id": "phFIELX2bxuKlFVl",
+          "name": "LinkedIn account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "publier-campagne",
+        "options": {
+          "allowedOrigins": "*",
+          "binaryPropertyName": "data"
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -592,
+        -320
+      ],
+      "id": "1ba8a8c7-cf68-40b5-8259-394abe623905",
+      "name": "Webhook",
+      "webhookId": "bf7d0498-1cf9-45dd-af46-43c5d63c9dfc"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.body.action }}",
+                    "rightValue": "generer_image",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "a510a781-ed8c-4805-b473-a4efe1b2587c"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "63378c13-bfe2-4971-8013-ed76f821c4f3",
+                    "leftValue": "={{ $json.body.action }}",
+                    "rightValue": "generer_video",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "d26d9371-3276-4fe3-af31-ad341d1381dc",
+                    "leftValue": "={{ $json.body.action }}",
+                    "rightValue": "publier_direct",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        -80,
+        -304
+      ],
+      "id": "2fb57db7-81fe-4041-8d04-0ae6007fdd93",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "httpRequestMethod": "POST",
+        "graphApiVersion": "v24.0",
+        "node": "1219562081232898",
+        "edge": "photos",
+        "sendBinaryData": true,
+        "binaryPropertyName": "data0",
+        "options": {
+          "queryParameters": {
+            "parameter": [
+              {
+                "name": "message",
+                "value": "={{ $json.texte_pub }}"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.facebookGraphApi",
+      "typeVersion": 1,
+      "position": [
+        480,
+        496
+      ],
+      "id": "7fb7a190-ab96-417c-a085-5ab265df1617",
+      "name": "Facebook Graph API2",
+      "credentials": {
+        "facebookGraphApi": {
+          "id": "l0xKzK37Dd6MIgby",
+          "name": "Facebook Graph account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "person": "=xdvooH2MDL",
+        "text": "={{ $json.texte_pub }}",
+        "shareMediaCategory": "IMAGE",
+        "binaryPropertyName": "data0",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.linkedIn",
+      "typeVersion": 1,
+      "position": [
+        304,
+        320
+      ],
+      "id": "9c27908a-85ac-4621-b62b-72479833a61b",
+      "name": "Create a post2",
+      "credentials": {
+        "linkedInOAuth2Api": {
+          "id": "phFIELX2bxuKlFVl",
+          "name": "LinkedIn account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groq.com/openai/v1/chat/completions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"llama-3.3-70b-versatile\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"Tu es un expert marketing. À partir des infos suivantes : Description: {{ $json.body.description }}, Prix: {{ $json.body.prix }}, Contact: {{ $json.body.contact }}. Rédige 1) un texte publicitaire engageant (clé: 'texte_pub') et 2) un prompt détaillé pour Stability AI pour créer une version améliorée de l'image (clé: 'prompt_image'). Réponds UNIQUEMENT en JSON.\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -544,
+        288
+      ],
+      "id": "c87c3335-9fc2-4705-b2db-69247727e38f",
+      "name": "HTTP Request5",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "EFjWbL6yzsmqCPEz",
+          "name": "Header Auth account"
+        },
+        "httpBearerAuth": {
+          "id": "M8BcJG5FS198H0Wm",
+          "name": "Bearer Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Récupère l'item complet de manière sécurisée\nconst items = $input.all();\nif (items.length === 0) return { json: {} }; // Sécurité si aucun item n'entre\nconst input = items[0];\n\n// Sécurisation : on cherche les données dans 'body', sinon dans 'json' directement, sinon objet vide\nconst data = input.json.body || input.json || {};\n\n// Récupération et nettoyage du texte de Groq\nconst rawMessage = input.json.choices?.[0]?.message?.content || \"{}\";\nlet parsed = {};\ntry {\n    const cleanContent = rawMessage.replace(/```json\\n|```/g, \"\").trim();\n    parsed = JSON.parse(cleanContent);\n} catch (e) {\n    parsed = { texte_pub: \"Erreur de format\", prompt_image: \"\" };\n}\n\n// Remplacement sécurisé des placeholders avec sécurité \"N/A\" si valeur absente\nconst injectData = (text) => {\n    if (!text) return \"\";\n    return text\n        .replace(/{{ \\$json\\.body\\.description }}/g, data.description || \"N/A\")\n        .replace(/{{ \\$json\\.body\\.prix }}/g, data.prix || \"N/A\")\n        .replace(/{{ \\$json\\.body\\.contact }}/g, data.contact || \"N/A\");\n};\n\n// Gestion binaire sécurisée\nlet newBinary = {};\nif (input.binary) {\n    // On cherche data0 ou data1 en priorité\n    newBinary.data = input.binary.data0 || input.binary.data1 || input.binary.data;\n}\n\nreturn {\n    json: {\n        texte_pub: injectData(parsed.texte_pub),\n        prompt_image: injectData(parsed.prompt_image)\n    },\n    binary: newBinary\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        576,
+        -224
+      ],
+      "id": "a3e80bfa-b2a9-481c-b49d-6e6a6743f445",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        864,
+        -64
+      ],
+      "id": "646a2ddc-e1c2-476a-977b-84ddecf6273d",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "jsCode": "// On récupère uniquement le binaire 'data1' (l'image générée par Stability)\nconst binary = $input.all()[0].binary;\n\nif (binary && binary.data1) {\n    // On crée un nouvel objet binaire ne contenant QUE l'image générée\n    const newBinary = {\n        data: binary.data1\n    };\n    \n    // On retourne le JSON actuel et le binaire propre\n    return {\n        json: $input.all()[0].json,\n        binary: newBinary\n    };\n}\n\n// Si par erreur il n'y a pas de data1, on retourne le tout pour ne rien perdre\nreturn $input.all()[0];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1296,
+        -208
+      ],
+      "id": "ce351736-d5ba-43f9-9ee3-3a3a8001e92e",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json.choices[0].message.content;\n\n// Retirer les balises markdown ```json ... ```\nconst cleaned = raw.replace(/```json\\n?/g, '').replace(/```/g, '').trim();\n\nlet parsed;\ntry {\n  parsed = JSON.parse(cleaned);\n} catch (e) {\n  throw new Error(\"Impossible de parser le JSON renvoyé par Groq: \" + cleaned);\n}\n\nreturn [{\n  json: {\n    texte_pub: parsed.texte_pub,\n    prompt_image: parsed.prompt_image\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -208,
+        400
+      ],
+      "id": "cd53fb48-5057-4187-a2d5-dab154c4b5b5",
+      "name": "Code in JavaScript2"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        64,
+        464
+      ],
+      "id": "a8605083-47de-4824-b400-edea928239d9",
+      "name": "Merge1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request2": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request3": {
+      "main": [
+        [
+          {
+            "node": "Facebook Graph API1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Create a post1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request5",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "HTTP Request5": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Facebook Graph API",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Create a post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a post2": {
+      "main": [
+        []
+      ]
+    },
+    "Code in JavaScript2": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge1": {
+      "main": [
+        [
+          {
+            "node": "Create a post2",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Facebook Graph API2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "dynamic",
+    "timezone": "Africa/Tunis",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "982f7f27-2431-45e8-bf1b-27f5d136b58f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "6e6680f4a58a631f2b79468032e2e8393b544646757b04a56eeba974c3f6d3ad"
+  },
+  "id": "Cw8J037eWygexTkF",
+  "tags": []
+}
